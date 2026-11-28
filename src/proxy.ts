@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
 
 import { routing } from './i18n/routing'
@@ -48,5 +49,6 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
+  // oxlint-disable-next-line unicorn/prefer-string-raw -- Next.js only reads the matcher when it is a plain string literal
   matcher: ['/((?!api|_next|_vercel|.*\\..*).*)']
 }

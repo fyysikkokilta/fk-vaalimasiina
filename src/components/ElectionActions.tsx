@@ -110,10 +110,10 @@ export default function ElectionActions({
             : null
 
         const paragraph = [voteNameString, winnersString, droppedCandidateString]
-          .filter((s) => s)
+          .filter(Boolean)
           .join(' ')
 
-        return [paragraph, winnersExtraParagraph].filter((s) => s).join('\n\n')
+        return [paragraph, winnersExtraParagraph].filter(Boolean).join('\n\n')
       }
     )
 
@@ -121,7 +121,7 @@ export default function ElectionActions({
 
     await navigator.clipboard.writeText(
       [firstParagraph, secondParagraph, ...roundParagraphs, winnersParagraph]
-        .filter((s) => s)
+        .filter(Boolean)
         .join('\n\n')
     )
     setMinutesCopied(true)
@@ -129,16 +129,16 @@ export default function ElectionActions({
   }
 
   const handleCopyMinutes = () => {
-    if (votingMethod === 'MAJORITY') {
-      void getMinutesParagraphsMajority(votingResult as ValidMajorityResult)
+    if ('roundResults' in votingResult) {
+      void getMinutesParagraphsSTV(votingResult)
     } else {
-      void getMinutesParagraphsSTV(votingResult as ValidVotingResult)
+      void getMinutesParagraphsMajority(votingResult)
     }
   }
 
   return (
     <div className="flex flex-col justify-center gap-4 md:flex-row">
-      <Button onClick={handleCsvDownload} variant="secondary">
+      <Button onClick={() => void handleCsvDownload()} variant="secondary">
         {t('export_csv')}
       </Button>
       <Button onClick={handleCopyMinutes} variant="secondary">

@@ -1,8 +1,6 @@
-import {
-  type OAuthProvider,
-  type OAuthProviderConfig,
-  WELL_KNOWN_PROVIDERS
-} from './oauth-providers'
+import type { OAuthProvider, OAuthProviderConfig } from './oauth-providers'
+
+import { WELL_KNOWN_PROVIDERS } from './oauth-providers'
 
 /**
  * Public-safe provider information (no sensitive data)
@@ -14,15 +12,18 @@ export interface PublicOAuthProvider {
 
 // Cache for individual providers
 const providerCache = new Map<string, OAuthProviderConfig>()
-let publicProvidersCache: PublicOAuthProvider[] | null = null
+let publicProvidersCache: Array<PublicOAuthProvider> | null = null
 
 /**
  * Get the list of configured provider IDs from OAUTH_PROVIDERS env var
  */
-function getConfiguredProviderIds(): string[] {
+function getConfiguredProviderIds(): Array<string> {
   const providers = process.env.OAUTH_PROVIDERS
   return providers ? providers.split(',').map((p) => p.trim()) : []
 }
+
+const isWellKnownProvider = (id: string): id is OAuthProvider =>
+  Object.hasOwn(WELL_KNOWN_PROVIDERS, id)
 
 /**
  * Parse a single OAuth provider configuration from environment variables
@@ -33,8 +34,10 @@ function getConfiguredProviderIds(): string[] {
  * @returns Provider config with secrets, or null if not properly configured
  */
 function parseSingleProvider(providerId: string): OAuthProviderConfig | null {
-  const providerIdLower = providerId.toLowerCase() as OAuthProvider
-  const wellKnown = WELL_KNOWN_PROVIDERS[providerIdLower]
+  const providerIdLower = providerId.toLowerCase()
+  const wellKnown = isWellKnownProvider(providerIdLower)
+    ? WELL_KNOWN_PROVIDERS[providerIdLower]
+    : undefined
   const prefix = `OAUTH_${providerId.toUpperCase()}_`
   const clientId = process.env[`${prefix}CLIENT_ID`]
   const clientSecret = process.env[`${prefix}CLIENT_SECRET`]
@@ -85,7 +88,7 @@ function parseSingleProvider(providerId: string): OAuthProviderConfig | null {
  * Get public-safe OAuth provider information (no sensitive data like client secrets)
  * Use this for client-facing code like login pages
  */
-export function getPublicOAuthProviders(): PublicOAuthProvider[] {
+export function getPublicOAuthProviders(): Array<PublicOAuthProvider> {
   if (publicProvidersCache === null) {
     const providerIds = getConfiguredProviderIds()
     publicProvidersCache = []

@@ -2,10 +2,11 @@ import { expect, test } from '@playwright/test'
 
 import { calculateSTVResult } from '../src/algorithm/stvAlgorithm'
 import type { ValidVotingResult } from '../src/algorithm/types'
-import { Ballot, createElectionWithVotersAndBallots, Election, resetDatabase } from './utils/db'
+import type { Ballot, Election } from './utils/db'
+import { createElectionWithVotersAndBallots, resetDatabase } from './utils/db'
 
 let election: Election
-let ballots: Ballot[]
+let ballots: Array<Ballot>
 let result: ValidVotingResult
 
 test.beforeEach(async ({ page, request }) => {
@@ -21,7 +22,11 @@ test.beforeEach(async ({ page, request }) => {
   )
   election = created.election
   ballots = created.ballots
-  result = calculateSTVResult(election, ballots, 100) as ValidVotingResult
+  const stvResult = calculateSTVResult(election, ballots, 100)
+  if (!stvResult.validResult) {
+    throw new Error('Expected a valid STV result')
+  }
+  result = stvResult
 
   await page.goto(`/elections/${election.electionId}`)
 })

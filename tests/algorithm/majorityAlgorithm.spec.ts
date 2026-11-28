@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { calculateMajorityResult } from '~/algorithm/majorityAlgorithm'
 import type { Ballot, Election } from '~/algorithm/types'
 
-const createElection = (candidates: string[], seats: number) =>
+const createElection = (candidates: Array<string>, seats: number) =>
   ({
     electionId: 'test-election',
     title: 'Test Election',

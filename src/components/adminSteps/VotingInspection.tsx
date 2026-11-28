@@ -21,7 +21,9 @@ export default function VotingInspection({
   voters
 }: ElectionStepProps) {
   const [showRemainingVoters, setShowRemainingVoters] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string | string[]> | undefined>(undefined)
+  const [errors, setErrors] = useState<Record<string, string | Array<string>> | undefined>(
+    undefined
+  )
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const t = useTranslations('VotingInspection')

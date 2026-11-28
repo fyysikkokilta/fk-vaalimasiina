@@ -13,7 +13,7 @@ import { shuffleWithSeed } from './shuffleWithSeed'
 
 export function calculateMajorityResult(
   election: Election,
-  ballots: Ballot[],
+  ballots: Array<Ballot>,
   voterCount: number
 ): MajorityResult {
   const totalVotes = ballots.length
@@ -42,7 +42,7 @@ export function calculateMajorityResult(
     }
   }
 
-  const candidateResults: MajorityCandidateResult[] = election.candidates
+  const candidateResults: Array<MajorityCandidateResult> = election.candidates
     .map((c) => ({
       id: c.candidateId,
       name: c.name,
@@ -55,7 +55,7 @@ export function calculateMajorityResult(
     .filter((c) => c.voteCount > 0)
     .toSorted((a, b) => b.voteCount - a.voteCount)
   const seats = Math.min(election.seats, remaining.length)
-  const winners: MajorityWinner[] = []
+  const winners: Array<MajorityWinner> = []
 
   for (let i = 0; i < seats && remaining.length > 0; i++) {
     const topVoteCount = remaining[0].voteCount

@@ -5,3 +5,9 @@ allowBuilds:
   sharp: true
   simple-git-hooks: true
 minimumReleaseAge: 1440
+permissions:
+  drizzle-kit:
+    skills: true
+skills:
+  dirs:
+    - .claude/skills

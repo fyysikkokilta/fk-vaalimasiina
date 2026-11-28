@@ -4,9 +4,9 @@ function seedRand(func: seedrandom.PRNG, min: number, max: number): number {
   return Math.floor(func() * (max - min + 1)) + min
 }
 
-export function shuffleWithSeed<T>(arr: T[], seed: string): T[] {
+export function shuffleWithSeed<T>(arr: Array<T>, seed: string): Array<T> {
   const rng = seedrandom(seed)
-  const resp: T[] = []
+  const resp: Array<T> = []
   const keys = Object.keys(Array.from({ length: arr.length }))
 
   for (let i = 0; i < arr.length; i++) {

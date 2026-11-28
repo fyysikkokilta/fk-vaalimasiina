@@ -40,9 +40,6 @@ jobs:
       - name: Generate Next.js types
         run: pnpm typegen
 
-      - name: Type check
-        run: pnpm typecheck
-
       - name: Lint and fix
         run: pnpm lint --fix
 

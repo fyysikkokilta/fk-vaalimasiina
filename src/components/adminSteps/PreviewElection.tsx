@@ -15,7 +15,7 @@ import { ElectionStep } from '~/settings/electionStepSettings'
 
 const PREVIEW_EMAILS_FORM_ID = 'preview-emails-form'
 
-function getEmails(emailsText: string): string[] {
+function getEmails(emailsText: string): Array<string> {
   return emailsText
     .split('\n')
     .map((email) => email.trim())
@@ -26,7 +26,9 @@ function getEmails(emailsText: string): string[] {
 export default function PreviewElection({
   election: { electionId, title, description, seats, votingMethod, candidates }
 }: ElectionStepProps) {
-  const [errors, setErrors] = useState<Record<string, string | string[]> | undefined>(undefined)
+  const [errors, setErrors] = useState<Record<string, string | Array<string>> | undefined>(
+    undefined
+  )
 
   const t = useTranslations('PreviewElection')
 

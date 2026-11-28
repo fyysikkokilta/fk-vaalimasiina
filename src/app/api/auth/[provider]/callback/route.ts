@@ -1,6 +1,9 @@
 import { SignJWT } from 'jose'
 import { cookies } from 'next/headers'
-import { NextRequest, NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
+import { hasLocale } from 'next-intl'
+import { z } from 'zod'
 
 import { getOAuthProvider } from '~/auth/get-oauth-providers'
 import { extractUserInfo } from '~/auth/oauth-providers'
@@ -8,6 +11,8 @@ import { env } from '~/env'
 import { redirect } from '~/i18n/navigation'
 import { routing } from '~/i18n/routing'
 import { JWT_COOKIE } from '~/utils/isAuthorized'
+
+const tokenSchema = z.object({ access_token: z.string().min(1) })
 
 export async function GET(
   request: NextRequest,
@@ -21,17 +26,18 @@ export async function GET(
   }
 
   const cookieStore = await cookies()
-  const locale = (cookieStore.get('NEXT_LOCALE')?.value || routing.defaultLocale) as 'en' | 'fi'
+  const cookieLocale = cookieStore.get('NEXT_LOCALE')?.value
+  const locale = hasLocale(routing.locales, cookieLocale) ? cookieLocale : routing.defaultLocale
   const searchParams = request.nextUrl.searchParams
   const code = searchParams.get('code') || ''
   const error = searchParams.get('error')
 
   if (error) {
-    redirect({ href: '/login?error=access_denied', locale })
+    return redirect({ href: '/login?error=access_denied', locale })
   }
 
   if (!code) {
-    redirect({ href: '/login?error=no_code', locale })
+    return redirect({ href: '/login?error=no_code', locale })
   }
 
   // Exchange code for access token
@@ -58,28 +64,25 @@ export async function GET(
   if (!tokenResponse.ok) {
     // Only log status code, never log response body as it may contain sensitive data
     console.error('Token exchange failed with status:', tokenResponse.status)
-    redirect({ href: '/login?error=server_error', locale })
+    return redirect({ href: '/login?error=server_error', locale })
   }
 
-  const tokenData = (await tokenResponse.json()) as {
-    access_token: string
-    token_type?: string
-  }
+  const tokenData = tokenSchema.safeParse(await tokenResponse.json())
 
-  if (!tokenData.access_token) {
-    redirect({ href: '/login?error=server_error', locale })
+  if (!tokenData.success) {
+    return redirect({ href: '/login?error=server_error', locale })
   }
 
   // Get user info from OAuth provider
-  const user = await extractUserInfo(provider, tokenData.access_token)
+  const user = await extractUserInfo(provider, tokenData.data.access_token)
 
   if (!user.email) {
-    redirect({ href: '/login?error=unauthorized', locale })
+    return redirect({ href: '/login?error=unauthorized', locale })
   }
 
   // Check if user is authorized (email is in admin emails list)
   if (!env.ADMIN_EMAILS.includes(user.email)) {
-    redirect({ href: '/login?error=unauthorized', locale })
+    return redirect({ href: '/login?error=unauthorized', locale })
   }
 
   // Create JWT token
@@ -98,5 +101,5 @@ export async function GET(
     maxAge: 60 * 60 * 8
   })
 
-  redirect({ href: '/admin', locale })
+  return redirect({ href: '/admin', locale })
 }

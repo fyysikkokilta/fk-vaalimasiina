@@ -3,7 +3,8 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import type { HookActionStatus } from 'next-safe-action/hooks'
-import { ComponentPropsWithoutRef, forwardRef } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
+import { forwardRef } from 'react'
 
 const baseClasses =
   'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 cursor-pointer'

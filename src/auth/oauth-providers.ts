@@ -7,6 +7,8 @@
  * - Always use getPublicOAuthProviders() for client-facing code
  */
 
+import { z } from 'zod'
+
 export type OAuthProvider = 'google' | 'github' | 'microsoft' | 'custom'
 
 /**
@@ -21,7 +23,7 @@ export interface OAuthProviderConfig {
   authorizationUrl: string
   tokenUrl: string
   userInfoUrl: string
-  scopes: string[]
+  scopes: Array<string>
   clientId: string
   clientSecret: string // ⚠️ SECRET - Never expose to client
   userInfoPath?: string // JSON path to extract email and name from user info response
@@ -72,6 +74,41 @@ export const WELL_KNOWN_PROVIDERS: Record<
   }
 }
 
+// Provider responses are untrusted: a field that is missing or not a string is treated as absent
+const optionalString = z
+  .unknown()
+  .transform((value) => (typeof value === 'string' ? value : undefined))
+
+const userInfoSchema = z.object({
+  email: optionalString,
+  name: optionalString,
+  mail: optionalString,
+  userPrincipalName: optionalString,
+  displayName: optionalString
+})
+
+const githubEmailsSchema = z.array(
+  z.object({ email: z.string(), primary: z.boolean(), verified: z.boolean() })
+)
+
+async function fetchGithubPrimaryEmail(accessToken: string): Promise<string | undefined> {
+  const emailsResponse = await fetch('https://api.github.com/user/emails', {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      Accept: 'application/json'
+    }
+  })
+
+  if (!emailsResponse.ok) {
+    return undefined
+  }
+
+  const emails = githubEmailsSchema.parse(await emailsResponse.json())
+  const primaryEmail =
+    emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified) || emails[0]
+  return primaryEmail?.email
+}
+
 /**
  * Extract user email and name from OAuth provider response
  */
@@ -90,41 +127,22 @@ export async function extractUserInfo(
     throw new Error(`Failed to fetch user info: ${userResponse.statusText}`)
   }
 
-  const userData = (await userResponse.json()) as Record<string, unknown>
+  const userData = userInfoSchema.parse(await userResponse.json())
 
   // Handle GitHub special case - email might be null, need to fetch from emails endpoint
-  if (provider.id === 'github' && (!userData.email || userData.email === null)) {
-    const emailsResponse = await fetch('https://api.github.com/user/emails', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: 'application/json'
-      }
-    })
-
-    if (emailsResponse.ok) {
-      const emails = (await emailsResponse.json()) as Array<{
-        email: string
-        primary: boolean
-        verified: boolean
-      }>
-      const primaryEmail =
-        emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified) || emails[0]
-      if (primaryEmail) {
-        userData.email = primaryEmail.email
-      }
-    }
-  }
+  const email =
+    userData.email || (provider.id === 'github' ? await fetchGithubPrimaryEmail(accessToken) : '')
 
   // Handle Microsoft special case - uses 'mail' instead of 'email'
   if (provider.id === 'microsoft') {
     return {
-      email: (userData.mail || userData.userPrincipalName || userData.email) as string,
-      name: (userData.displayName || userData.name || '') as string
+      email: userData.mail || userData.userPrincipalName || email || '',
+      name: userData.displayName || userData.name || ''
     }
   }
 
   return {
-    email: (userData.email || '') as string,
-    name: (userData.name || userData.displayName || '') as string
+    email: email || '',
+    name: userData.name || userData.displayName || ''
   }
 }

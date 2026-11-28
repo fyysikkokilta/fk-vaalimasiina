@@ -48,7 +48,6 @@ In development and test environments:
 | `pnpm lint --fix`        | Lint and auto-fix                        |
 | `pnpm format`            | Format code with oxfmt                   |
 | `pnpm format:check`      | Check formatting without fixing          |
-| `pnpm typecheck`         | TypeScript type check (`tsgo --noEmit`)  |
 | `pnpm db:migrate`        | Run pending database migrations          |
 | `pnpm db:generate`       | Generate migration from schema changes   |
 | `pnpm generate-election` | Generate test election data              |
@@ -115,9 +114,8 @@ The schema is defined in `src/db/schema.ts` using Drizzle ORM. Key tables:
 
 A lint-staged hook runs on every commit:
 
-1. `tsgo --noEmit` — TypeScript type check
-2. `oxlint --fix` — Linting with auto-fix
-3. `oxfmt` — Code formatting
+1. `oxlint --fix .` — Type-aware linting with auto-fix and type checking of the whole repo
+2. `oxfmt` — Code formatting
 
 If a commit fails due to the hook, fix the reported issues and commit again (don't use `--no-verify`).
 

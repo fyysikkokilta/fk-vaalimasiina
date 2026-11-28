@@ -2,7 +2,7 @@ import 'dotenv/config'
 
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
-import path from 'path'
+import path from 'node:path'
 import { Pool } from 'pg'
 
 const client = new Pool({
@@ -16,7 +16,7 @@ try {
   await migrate(db, {
     migrationsFolder: path.join(process.cwd(), 'src/drizzle')
   })
-  console.log('Migration successful')
+  console.info('Migration successful')
 } catch (error) {
   console.error('Migration failed:', error)
 }

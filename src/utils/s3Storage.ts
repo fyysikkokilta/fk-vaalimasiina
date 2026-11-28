@@ -9,14 +9,15 @@ export function isS3Configured() {
 
 // Create S3 client only if S3 is configured
 function createS3Client() {
-  if (!isS3Configured()) {
+  const { S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } = env
+  if (!S3_ENDPOINT || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY) {
     return null
   }
 
   return new S3mini({
-    endpoint: env.S3_ENDPOINT!,
-    accessKeyId: env.S3_ACCESS_KEY_ID!,
-    secretAccessKey: env.S3_SECRET_ACCESS_KEY!,
+    endpoint: S3_ENDPOINT,
+    accessKeyId: S3_ACCESS_KEY_ID,
+    secretAccessKey: S3_SECRET_ACCESS_KEY,
     region: env.S3_REGION
   })
 }

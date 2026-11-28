@@ -1,4 +1,5 @@
 import { defineRelations } from 'drizzle-orm'
+// oxlint-disable-next-line import/no-namespace -- defineRelations takes the whole schema module
 import * as schema from './schema'
 
 export const relations = defineRelations(schema, (r) => ({

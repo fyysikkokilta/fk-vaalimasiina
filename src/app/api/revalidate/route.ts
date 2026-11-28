@@ -1,7 +1,10 @@
 import { revalidatePath } from 'next/cache'
 import { NextResponse } from 'next/server'
+import { z } from 'zod'
 
 import { env } from '~/env'
+
+const bodySchema = z.object({ paths: z.array(z.unknown()) })
 
 export async function POST(req: Request) {
   if (env.NODE_ENV !== 'development' && env.NODE_ENV !== 'test') {
@@ -15,10 +18,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  const paths = Array.isArray((body as { paths?: unknown }).paths)
-    ? ((body as { paths: unknown[] }).paths.filter(
-        (p): p is string => typeof p === 'string'
-      ) as string[])
+  const parsed = bodySchema.safeParse(body)
+  const paths = parsed.success
+    ? parsed.data.paths.filter((p): p is string => typeof p === 'string')
     : null
 
   if (!paths || paths.length === 0) {

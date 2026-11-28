@@ -5,8 +5,8 @@ import type { HookActionStatus } from 'next-safe-action/hooks'
 import React from 'react'
 
 import { Button } from '~/components/ui/Button'
+import type { ElectionStep } from '~/settings/electionStepSettings'
 import {
-  ElectionStep,
   electionStepSettingsEnglish,
   electionStepSettingsFinnish
 } from '~/settings/electionStepSettings'

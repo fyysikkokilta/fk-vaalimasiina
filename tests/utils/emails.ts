@@ -1,16 +1,20 @@
-import { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 
-export interface CapturedEmail {
-  to: string
-  subject: string
-  electionTitle: string
-  votingLinkFi: string
-  votingLinkEn: string
-}
+import { z } from 'zod'
 
-export const getTestEmails = async (request: APIRequestContext): Promise<CapturedEmail[]> => {
+const capturedEmailSchema = z.object({
+  to: z.string(),
+  subject: z.string(),
+  electionTitle: z.string(),
+  votingLinkFi: z.string(),
+  votingLinkEn: z.string()
+})
+
+export type CapturedEmail = z.infer<typeof capturedEmailSchema>
+
+export const getTestEmails = async (request: APIRequestContext): Promise<Array<CapturedEmail>> => {
   const response = await request.get('/api/test/emails')
-  return response.json()
+  return z.array(capturedEmailSchema).parse(await response.json())
 }
 
 export const clearTestEmails = async (request: APIRequestContext) => {

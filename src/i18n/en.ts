@@ -162,7 +162,8 @@ const messages = {
     main: 'Main',
     audit: 'Auditing',
     previous_results: 'Results',
-    admin: 'Admin'
+    admin: 'Admin',
+    menu: 'Menu'
   },
   ElectionResults: {
     initial_votes: 'Initial votes',

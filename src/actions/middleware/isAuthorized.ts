@@ -14,7 +14,7 @@ export const isAuthorizedMiddleware = createMiddleware().define(async ({ next })
       throw new ActionError('Unauthorized')
     }
 
-    return next()
+    return await next()
   } catch (error) {
     if (error instanceof ActionError) {
       throw error

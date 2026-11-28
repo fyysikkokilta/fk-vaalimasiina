@@ -18,14 +18,14 @@ export type CandidateId = Election['candidates'][number]['candidateId']
 
 // ─── STV algorithm ───────────────────────────────────────────────────────────
 
-export type BallotData = CandidateId[]
+export type BallotData = Array<CandidateId>
 
 export interface WeightedVote {
   weight: number
   vote: BallotData
 }
 
-export type VoteMap = Map<CandidateId, WeightedVote[]>
+export type VoteMap = Map<CandidateId, Array<WeightedVote>>
 
 export interface CandidateResult {
   id: CandidateId
@@ -39,7 +39,7 @@ export interface CandidateResult {
 
 export interface VotingRoundResult {
   round: number
-  candidateResults: CandidateResult[]
+  candidateResults: Array<CandidateResult>
   emptyVotes: number
   tieBreaker?: boolean
 }
@@ -54,9 +54,9 @@ export type ValidVotingResult = {
   totalVotes: number
   nonEmptyVotes: number
   quota: number
-  roundResults: VotingRoundResult[]
-  winners: Winner[]
-  ballots: Ballot[]
+  roundResults: Array<VotingRoundResult>
+  winners: Array<Winner>
+  ballots: Array<Ballot>
 }
 
 export type InvalidVotingResult = {
@@ -84,9 +84,9 @@ export type ValidMajorityResult = {
   validResult: true
   totalVotes: number
   nonEmptyVotes: number
-  candidateResults: MajorityCandidateResult[]
-  winners: MajorityWinner[]
-  ballots: MajorityBallot[]
+  candidateResults: Array<MajorityCandidateResult>
+  winners: Array<MajorityWinner>
+  ballots: Array<MajorityBallot>
 }
 
 export type InvalidMajorityResult = {

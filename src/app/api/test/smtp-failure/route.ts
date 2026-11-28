@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
+import { z } from 'zod'
 
 import { env } from '~/env'
 import { setTestEmailFailure } from '~/emails/testCapture'
+
+const bodySchema = z.object({ fail: z.boolean() })
 
 export async function POST(req: Request) {
   if (env.NODE_ENV === 'production') {
@@ -15,11 +18,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
 
-  const fail = (body as { fail?: unknown }).fail
-  if (typeof fail !== 'boolean') {
+  const parsed = bodySchema.safeParse(body)
+  if (!parsed.success) {
     return NextResponse.json({ error: 'Missing or invalid "fail" boolean' }, { status: 400 })
   }
 
-  setTestEmailFailure(fail)
+  setTestEmailFailure(parsed.data.fail)
   return new NextResponse(null, { status: 204 })
 }

@@ -33,6 +33,7 @@
     "global.d.ts",
     "next-env.d.ts",
     "next.config.ts",
+    "oxlint.config.ts",
     "playwright.config.ts",
     "postcss.config.ts",
     "src/**/*.ts",

@@ -11,7 +11,7 @@ export const env = createEnv({
     PORT: z
       .string()
       .default('3000')
-      .transform((val) => parseInt(val, 10)),
+      .transform((val) => Number.parseInt(val, 10)),
     DATABASE_URL: z.url(), // SECRET: Database connection string
     AUTH_SECRET: z.string(), // SECRET: JWT signing key
     OAUTH_PROVIDERS: z.string().optional(),
@@ -28,7 +28,7 @@ export const env = createEnv({
     SMTP_PORT: z
       .string()
       .default('587')
-      .transform((val) => parseInt(val, 10)),
+      .transform((val) => Number.parseInt(val, 10)),
     SMTP_SECURE: z
       .string()
       .default('false')

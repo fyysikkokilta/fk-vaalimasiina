@@ -1,6 +1,6 @@
 'use client'
 
-import { InferSafeActionFnInput } from 'next-safe-action'
+import type { InferSafeActionFnInput } from 'next-safe-action'
 import { useAction } from 'next-safe-action/hooks'
 import { useState } from 'react'
 

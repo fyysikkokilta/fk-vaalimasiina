@@ -1,6 +1,6 @@
 'use client'
 
-import { InferSafeActionFnInput } from 'next-safe-action'
+import type { InferSafeActionFnInput } from 'next-safe-action'
 import { useAction } from 'next-safe-action/hooks'
 import { useState } from 'react'
 
@@ -60,7 +60,7 @@ export default function EditElection({ election }: ElectionStepProps) {
         onValidSubmit={(data) =>
           executeEdit({
             ...data,
-            electionId: data.electionId as string
+            electionId: election.electionId
           })
         }
         isEdit={true}

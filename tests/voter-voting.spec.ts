@@ -1,17 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-import {
-  changeElectionStatus,
-  Election,
-  insertElection,
-  insertVoters,
-  resetDatabase,
-  Voter
-} from './utils/db'
+import type { Election, Voter } from './utils/db'
+import { changeElectionStatus, insertElection, insertVoters, resetDatabase } from './utils/db'
 import { dragCandidate } from './utils/voter-voting'
 
 let election: Election
-let voters: Voter[]
+let voters: Array<Voter>
 
 test.beforeEach(async ({ request }) => {
   await resetDatabase(request)

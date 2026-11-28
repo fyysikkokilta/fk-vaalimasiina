@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { calculateSTVResult } from '~/algorithm/stvAlgorithm'
 import type { Ballot, Election } from '~/algorithm/types'
 
-const createElection = (candidates: string[], seats: number) =>
+const createElection = (candidates: Array<string>, seats: number) =>
   ({
     electionId: 'test-election',
     title: 'Test Election',
@@ -20,7 +20,7 @@ const createElection = (candidates: string[], seats: number) =>
     votingMethod: 'STV'
   }) satisfies Election
 
-const createBallot = (votes: string[]) =>
+const createBallot = (votes: Array<string>) =>
   ({
     votes: votes.map((candidateId, i) => ({
       candidateId,
@@ -31,7 +31,7 @@ const createBallot = (votes: string[]) =>
 test.describe('STV Algorithm', () => {
   test('should select single candidate with no votes', () => {
     const election = createElection(['Alice'], 1)
-    const ballots: Ballot[] = []
+    const ballots: Array<Ballot> = []
     const result = calculateSTVResult(election, ballots, 0)
     expect(result).toEqual({
       ballots: [],
@@ -931,7 +931,9 @@ test.describe('STV Algorithm', () => {
     const ballots = [createBallot(['0']), createBallot(['1']), createBallot(['2'])]
     const result = calculateSTVResult(election, ballots, 3)
     expect(result.validResult).toBe(true)
-    if (!result.validResult) return
+    if (!result.validResult) {
+      return
+    }
     expect(result.roundResults[0].tieBreaker).toBe(true)
     expect(result.roundResults[0].candidateResults.filter((c) => c.isSelected)).toHaveLength(0)
     expect(result.roundResults[1].candidateResults.filter((c) => c.isSelected)).toHaveLength(2)
@@ -942,7 +944,9 @@ test.describe('STV Algorithm', () => {
     const ballots = [createBallot([]), createBallot([]), createBallot([])]
     const result = calculateSTVResult(election, ballots, 3)
     expect(result.validResult).toBe(true)
-    if (!result.validResult) return
+    if (!result.validResult) {
+      return
+    }
     expect(result.roundResults[0].emptyVotes).toBe(3)
   })
 
@@ -957,7 +961,9 @@ test.describe('STV Algorithm', () => {
     ]
     const result = calculateSTVResult(election, ballots, 5)
     expect(result.validResult).toBe(true)
-    if (!result.validResult) return
+    if (!result.validResult) {
+      return
+    }
     expect(result.quota).toBe(2)
     expect(result.winners).toHaveLength(2)
   })
@@ -967,7 +973,9 @@ test.describe('STV Algorithm', () => {
     const ballot = createBallot(['0', '1', '2', '3', '4'])
     const result = calculateSTVResult(election, [ballot], 1)
     expect(result.validResult).toBe(true)
-    if (!result.validResult) return
+    if (!result.validResult) {
+      return
+    }
     expect(result.roundResults[0].candidateResults[0].voteCount).toBe(1)
   })
 
@@ -1102,7 +1110,9 @@ test.describe('STV Algorithm', () => {
     const result = calculateSTVResult(election, ballots, 123)
 
     expect(result.validResult).toBe(true)
-    if (!result.validResult) return
+    if (!result.validResult) {
+      return
+    }
     expect(result.winners).toHaveLength(2)
     expect(result.winners[0].id).toBe('1')
     expect(result.winners[1].id).toBe('2')

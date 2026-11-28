@@ -162,7 +162,8 @@ const messages = {
     main: 'Etusivu',
     audit: 'Auditointi',
     previous_results: 'Tulokset',
-    admin: 'Hallinta'
+    admin: 'Hallinta',
+    menu: 'Valikko'
   },
   ElectionResults: {
     initial_votes: 'Alkuperäiset äänet',

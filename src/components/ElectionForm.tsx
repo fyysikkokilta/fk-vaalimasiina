@@ -16,7 +16,7 @@ type ElectionFormData = {
   description: string
   seats: number
   votingMethod: 'STV' | 'MAJORITY'
-  candidatesData: string[]
+  candidatesData: Array<string>
 }
 
 type ElectionFormDataEdit = ElectionFormData & { electionId: string }
@@ -38,8 +38,10 @@ export default function ElectionForm({
 }) {
   const t = useTranslations('ElectionForm')
   const [newCandidate, setNewCandidate] = useState('')
-  const [errors, setErrors] = useState<Record<string, string | string[]> | undefined>(undefined)
-  const [formErrors, setFormErrors] = useState<string[]>([])
+  const [errors, setErrors] = useState<Record<string, string | Array<string>> | undefined>(
+    undefined
+  )
+  const [formErrors, setFormErrors] = useState<Array<string>>([])
 
   const createSchema = z
     .object({

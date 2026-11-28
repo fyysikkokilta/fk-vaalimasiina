@@ -16,7 +16,7 @@ export const createElection = async ({
   seats: number
   status: 'CREATED' | 'UPDATING' | 'ONGOING' | 'FINISHED' | 'CLOSED'
   votingMethod?: 'STV' | 'MAJORITY'
-  candidatesData: { name: string }[]
+  candidatesData: Array<{ name: string }>
 }) => {
   const election = await db.transaction(async (transaction) => {
     const insertedElections = await transaction

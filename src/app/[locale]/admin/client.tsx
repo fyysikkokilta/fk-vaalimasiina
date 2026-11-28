@@ -22,5 +22,8 @@ export default function Admin({ adminElection }: { adminElection: AdminElection 
       return <VotingInspection {...adminElection} />
     case 'FINISHED':
       return <Results {...adminElection} />
+    // CLOSED elections are not shown in the admin flow
+    default:
+      return null
   }
 }

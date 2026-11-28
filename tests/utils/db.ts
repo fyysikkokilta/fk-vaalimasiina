@@ -1,5 +1,5 @@
-import { APIRequestContext } from '@playwright/test'
-import { randomInt } from 'crypto'
+import type { APIRequestContext } from '@playwright/test'
+import { randomInt } from 'node:crypto'
 
 import { shuffleWithSeed } from '~/algorithm/shuffleWithSeed'
 
@@ -28,7 +28,7 @@ export const insertElection = async (
     title: string
     description: string
     seats: number
-    candidatesData: { name: string }[]
+    candidatesData: Array<{ name: string }>
     status: 'CREATED' | 'UPDATING' | 'ONGOING' | 'FINISHED' | 'CLOSED'
     votingMethod?: 'STV' | 'MAJORITY'
   },
@@ -55,16 +55,16 @@ export const changeElectionStatus = async (
   return changeStatus(electionId, status)
 }
 
-export const insertVoters = async (data: { electionId: string; emails: string[] }) => {
+export const insertVoters = async (data: { electionId: string; emails: Array<string> }) => {
   return createVoters(data.electionId, data.emails)
 }
 
 export const insertVotes = async (data: {
   electionId: string
-  voterIdBallotPairs: {
+  voterIdBallotPairs: Array<{
     voterId: string
-    ballot: { candidateId: string; rank: number }[]
-  }[]
+    ballot: Array<{ candidateId: string; rank: number }>
+  }>
 }) => {
   return createVotes(data.electionId, data.voterIdBallotPairs)
 }
@@ -119,10 +119,10 @@ export const createMajorityElectionWithVotersAndBallots = async (
   description: string,
   seats: number,
   status: 'ONGOING' | 'FINISHED' | 'CLOSED',
-  candidateNames: string[],
-  voterEmails: string[],
+  candidateNames: Array<string>,
+  voterEmails: Array<string>,
   request: APIRequestContext,
-  ballots?: { candidateIndex: number | null }[]
+  ballots?: Array<{ candidateIndex: number | null }>
 ) => {
   const election = await insertElection(
     {
@@ -139,13 +139,13 @@ export const createMajorityElectionWithVotersAndBallots = async (
     electionId: election.electionId,
     emails: voterEmails
   })
-  if (ballots != null && ballots.length !== 0) {
+  if (ballots !== undefined && ballots.length !== 0) {
     if (ballots.length !== voters.length) {
       throw new Error('ballots length must match voters length')
     }
     const voterIdBallotPairs = ballots.map((ballot, i) => {
       const vote =
-        ballot.candidateIndex != null
+        ballot.candidateIndex !== null
           ? [
               {
                 candidateId: election.candidates[ballot.candidateIndex].candidateId,

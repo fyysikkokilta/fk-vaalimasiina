@@ -1,5 +1,5 @@
 import { render } from 'react-email'
-import nodemailer from 'nodemailer'
+import { createTransport } from 'nodemailer'
 
 import { env } from '~/env'
 
@@ -24,7 +24,7 @@ const getSmtpTransporter = () => {
     throw new Error('SMTP_PASSWORD is not set')
   }
 
-  return nodemailer.createTransport({
+  return createTransport({
     host: env.SMTP_HOST,
     port: env.SMTP_PORT,
     secure: env.SMTP_SECURE,
@@ -37,7 +37,7 @@ const getSmtpTransporter = () => {
 }
 
 export const sendVotingMail = async (
-  to: { email: string; voterId: string }[],
+  to: Array<{ email: string; voterId: string }>,
   params: VotingMailParams
 ) => {
   // Capture emails instead of sending in development and test environments
@@ -63,7 +63,7 @@ export const sendVotingMail = async (
       })
     }
 
-    console.log('Captured voting mail for:', to.map((v) => v.email).join(', '))
+    console.info('Captured voting mail for:', to.map((v) => v.email).join(', '))
     return { success: true as const }
   }
 
@@ -101,7 +101,7 @@ export const sendVotingMail = async (
   })
 
   const results = await Promise.allSettled(emailPromises)
-  const failedEmails: string[] = []
+  const failedEmails: Array<string> = []
 
   results.forEach((result, i) => {
     if (result.status === 'rejected') {

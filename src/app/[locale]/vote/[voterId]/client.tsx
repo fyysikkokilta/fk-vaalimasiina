@@ -4,7 +4,8 @@ import { move } from '@dnd-kit/helpers'
 import { DragDropProvider } from '@dnd-kit/react'
 import { useTranslations } from 'next-intl'
 import { useAction } from 'next-safe-action/hooks'
-import { MouseEvent, useState } from 'react'
+import type { MouseEvent } from 'react'
+import { useState } from 'react'
 import { z } from 'zod'
 
 import { vote } from '~/actions/vote'
@@ -20,7 +21,7 @@ export default function Vote({ election, voter }: VotePageProps) {
   const [disableVote, setDisableVote] = useState(false)
   const [ballotCopied, setBallotCopied] = useState(false)
   const [candidates, setCandidates] = useState({
-    selectedCandidates: [] as string[],
+    selectedCandidates: [] as Array<string>,
     availableCandidates: election?.candidates.map((c) => c.candidateId) ?? []
   })
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null)
@@ -155,7 +156,7 @@ export default function Vote({ election, voter }: VotePageProps) {
                   <p>{t('audit_info')}</p>
                   <Button
                     type="button"
-                    onClick={() => getBallotCode(result.data?.ballotId)}
+                    onClick={() => void getBallotCode(result.data?.ballotId)}
                     variant="yellow"
                     className="mt-3"
                   >
@@ -278,18 +279,18 @@ export default function Vote({ election, voter }: VotePageProps) {
         <div
           className="fixed inset-0 z-50 overflow-y-auto backdrop-blur-sm"
           aria-labelledby="modal-title"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a native <dialog> needs showModal() and would restyle the modal
           role="dialog"
           aria-modal="true"
         >
+          {/* Mouse-only shortcut; keyboard users close the modal with the cancel button */}
           <div
+            aria-hidden="true"
             className="fixed inset-0 bg-gray-500/60 transition-opacity"
             onClick={() => setConfirmingVote(false)}
           />
           <div className="flex min-h-screen items-center justify-center p-4">
-            <div
-              className="animate-in fade-in relative w-full max-w-lg transform rounded-lg border-2 border-white/10 bg-white shadow-[0_0_40px_rgba(0,0,0,0.2)] ring-1 ring-black/5 transition-all duration-200"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="animate-in fade-in relative w-full max-w-lg transform rounded-lg border-2 border-white/10 bg-white shadow-[0_0_40px_rgba(0,0,0,0.2)] ring-1 ring-black/5 transition-all duration-200">
               <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                 <h3 className="text-lg font-medium" id="modal-title">
                   {t('confirm_vote')}

@@ -14,7 +14,6 @@ FK Vaalimasiina is an electronic voting system for the Guild of Physics, built w
 | Build              | `pnpm build`                           |
 | Lint               | `pnpm lint`                            |
 | Lint + autofix     | `pnpm lint --fix`                      |
-| Type check         | `pnpm typecheck`                       |
 | Test database      | `pnpm test:db` (Docker, port 55432)    |
 | Algorithm tests    | `pnpm test:algorithm`                  |
 | E2E tests          | `pnpm test`                            |
@@ -72,7 +71,7 @@ Validated with `@t3-oss/env-nextjs` in `src/env.ts`. Import as `import { env } f
 - **Linting**: Always run `pnpm lint` after code changes and fix errors before finishing.
 - **Imports**: Optionally sorted by oxfmt `experimentalSortImports` when enabled.
 - **Styling**: Tailwind CSS 4 with oxfmt (experimentalTailwindcss) for class sorting. Single quotes, no trailing commas.
-- **Pre-commit hook**: lint-staged runs `tsc --noEmit`, `oxlint --fix`, and `oxfmt` on staged files.
+- **Pre-commit hook**: lint-staged runs `oxlint --fix .` (type-aware, includes type checking) on the whole repo and `oxfmt` on staged files.
 
 ## Testing
 

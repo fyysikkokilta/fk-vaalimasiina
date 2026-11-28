@@ -113,23 +113,29 @@ function ResultsTable({
 
   // Helper to check if a cell should be visible
   const isCellVisible = (roundIdx: number, candidateIdx: number): boolean => {
-    if (showAllImmediately) return true
+    if (showAllImmediately) {
+      return true
+    }
     const cellStep = roundIdx * stepsPerRound + 1 + candidateIdx
-    return step! >= cellStep
+    return step >= cellStep
   }
 
   // Helper to check if empty votes should be visible for a round
   const isEmptyVotesVisible = (roundIdx: number): boolean => {
-    if (showAllImmediately) return true
+    if (showAllImmediately) {
+      return true
+    }
     const emptyStep = roundIdx * stepsPerRound + numCandidates + 1
-    return step! >= emptyStep
+    return step >= emptyStep
   }
 
   // Helper to check if results should be visible for a round
   const isResultsVisible = (roundIdx: number): boolean => {
-    if (showAllImmediately) return true
+    if (showAllImmediately) {
+      return true
+    }
     const resultsStep = roundIdx * stepsPerRound + numCandidates + 2
-    return step! >= resultsStep
+    return step >= resultsStep
   }
 
   // Find election/elimination round for each candidate
@@ -232,14 +238,14 @@ function ResultsTable({
                     const voteCount = roundCandidate?.voteCount ?? null
                     const isEliminatedAfterThisRound =
                       eliminationRound && round.round > eliminationRound
-                    const meetsQuota = voteCount != null && voteCount >= votingResult.quota
+                    const meetsQuota = voteCount !== null && voteCount >= votingResult.quota
 
                     return (
                       <td
                         key={round.round}
                         className={`p-3 text-center text-sm text-gray-900 ${bgClass}`}
                       >
-                        {cellVisible && voteCount != null ? (
+                        {cellVisible && voteCount !== null ? (
                           isEliminatedAfterThisRound ? (
                             '-'
                           ) : (
@@ -274,6 +280,7 @@ function ResultsTable({
                   </td>
                 )
               })}
+              {/* oxlint-disable-next-line jsx-a11y/control-has-associated-label -- empty filler cell, not a control */}
               <td className="bg-red-50 p-3 text-left" />
             </tr>
           </tbody>
@@ -290,7 +297,7 @@ export default function ElectionResults({
   showAllImmediately
 }: {
   election: Election
-  ballots: Ballot[]
+  ballots: Array<Ballot>
   voterCount: number
   showAllImmediately: boolean
 }) {

@@ -3,10 +3,10 @@ import { ballots, hasVoted, votes } from '~/db/schema'
 
 export const createVotes = async (
   electionId: string,
-  voterIdBallotPairs: {
+  voterIdBallotPairs: Array<{
     voterId: string
-    ballot: { candidateId: string; rank: number }[]
-  }[]
+    ballot: Array<{ candidateId: string; rank: number }>
+  }>
 ) => {
   return db.transaction(async (transaction) => {
     const insertedBallots = await transaction
@@ -21,15 +21,13 @@ export const createVotes = async (
     const insertedVotes = await transaction
       .insert(votes)
       .values(
-        insertedBallots
-          .map((ballot, index) =>
-            voterIdBallotPairs[index].ballot.map((vote) => ({
-              ballotId: ballot.ballotId,
-              candidateId: vote.candidateId,
-              rank: vote.rank
-            }))
-          )
-          .flat()
+        insertedBallots.flatMap((ballot, index) =>
+          voterIdBallotPairs[index].ballot.map((vote) => ({
+            ballotId: ballot.ballotId,
+            candidateId: vote.candidateId,
+            rank: vote.rank
+          }))
+        )
       )
       .returning()
 

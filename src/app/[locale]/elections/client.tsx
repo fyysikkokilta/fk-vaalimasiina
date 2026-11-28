@@ -11,7 +11,7 @@ import type { Election } from '~/algorithm/types'
 const ITEMS_PER_PAGE = 18
 
 interface ElectionListClientProps {
-  elections: Omit<Election, 'candidates'>[]
+  elections: Array<Omit<Election, 'candidates'>>
 }
 
 export default function ElectionListClient({ elections }: ElectionListClientProps) {

@@ -1,23 +1,20 @@
 import { parse } from 'csv-parse'
-import * as fs from 'fs'
-import * as path from 'path'
-import { fileURLToPath } from 'url'
+import { createReadStream } from 'node:fs'
+import path from 'node:path'
 
 const readCSV = async (filePath: string) => {
-  const rows: string[][] = []
-  return new Promise<string[][]>((resolve, reject) => {
-    fs.createReadStream(filePath)
+  const rows: Array<Array<string>> = []
+  return new Promise<Array<Array<string>>>((resolve, reject) => {
+    createReadStream(filePath)
       .pipe(parse({ delimiter: ';', fromLine: 2 })) // Skip the header
-      .on('data', (row: string[]) => rows.push(row.filter(Boolean)))
+      .on('data', (row: Array<string>) => rows.push(row.filter(Boolean)))
       .on('end', () => resolve(rows))
       .on('error', reject)
   })
 }
 
 export const readFixture = async (fileName: string) => {
-  const __filename = fileURLToPath(import.meta.url)
-  const __dirname = path.dirname(__filename)
-  const filePath = path.join(__dirname, fileName)
+  const filePath = path.join(import.meta.dirname, fileName)
   const rows = await readCSV(filePath)
   return rows
 }

@@ -1,14 +1,11 @@
-import path from 'path'
+import path from 'node:path'
 
-const buildOxlintCommand = (filenames: string[]) =>
-  `oxlint --fix ${filenames.map((f) => path.relative(process.cwd(), f)).join(' ')}`
-
-const buildOxfmtCommand = (filenames: string[]) =>
+const buildOxfmtCommand = (filenames: Array<string>) =>
   `oxfmt --no-error-on-unmatched-pattern ${filenames.map((f) => path.relative(process.cwd(), f)).join(' ')}`
 
 const lintStagedConfig = {
-  '**/*.ts?(x)': () => 'tsc --noEmit',
-  '**/*.{js,jsx,ts,tsx}': [buildOxlintCommand],
+  // Lint, autofix and typecheck the whole repo
+  '**/*.{js,jsx,ts,tsx}': () => 'oxlint --fix .',
   '**/*.{js,jsx,ts,tsx,json,css,md}': [buildOxfmtCommand]
 }
 

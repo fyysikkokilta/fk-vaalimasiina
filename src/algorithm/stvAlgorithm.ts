@@ -14,13 +14,14 @@ import type {
   VotingRoundResult
 } from './types'
 
+import { assertDefined } from '../utils/assertDefined'
 import { shuffleWithSeed } from './shuffleWithSeed'
 
 // Function to compute the current vote counts for each candidate based on the voteMap.
 // voteMap is a Map where keys are candidate IDs and values are arrays of votes (each with a weight).
-const getCurrentVoteCountsOfCandidates = (voteMap: VoteMap): [CandidateId, number][] => {
+const getCurrentVoteCountsOfCandidates = (voteMap: VoteMap): Array<[CandidateId, number]> => {
   // Initialize an empty array to hold tuples of candidate IDs and their total votes.
-  const counts: [CandidateId, number][] = []
+  const counts: Array<[CandidateId, number]> = []
   // Iterate over each candidate in the vote map.
   voteMap.forEach((votes, id) => {
     // Sum the weights of all votes for the candidate.
@@ -47,11 +48,11 @@ const EPSILON = 1e-10
 // or no votes can be redistributed.
 export const calculateSTVResult = (
   election: Election, // The election configuration, including candidates and number of seats.
-  ballots: Ballot[], // Array of ballots cast in the election.
+  ballots: Array<Ballot>, // Array of ballots cast in the election.
   voterCount: number // The expected number of voters.
 ): VotingResult => {
   // Array to hold the results for each counting round.
-  const roundResults: VotingRoundResult[] = []
+  const roundResults: Array<VotingRoundResult> = []
   // Flag to indicate when the counting process is finished.
   let votingIsFinished = false
   // Counter for the rounds, starting at 1.
@@ -92,7 +93,10 @@ export const calculateSTVResult = (
     const id = candidateIds[0]
     if (id) {
       // Retrieve the votes currently assigned to this candidate from voteMap.
-      const weightedVotes = voteMap.get(id)!
+      const weightedVotes = assertDefined(
+        voteMap.get(id),
+        `Ballot has a vote for unknown candidate ${id}`
+      )
       // Add this ballot's vote with full weight (1.0) to the candidate.
       weightedVotes.push({ weight: 1.0, vote: candidateIds })
     }
@@ -145,7 +149,10 @@ export const calculateSTVResult = (
       // For each candidate that meets or exceeds the quota:
       electedCandidates.forEach((candidate) => {
         // Retrieve all votes allocated to this candidate.
-        const votesOfWinner = voteMap.get(candidate)!
+        const votesOfWinner = assertDefined(
+          voteMap.get(candidate),
+          `Elected candidate ${candidate} has no votes list`
+        )
         // Compute the candidate's total votes.
         const candidateTotalVotes = votesOfWinner.reduce((sum, v) => sum + v.weight, 0)
         // Calculate the surplus votes (votes exceeding the quota).
@@ -163,7 +170,7 @@ export const calculateSTVResult = (
             const secondaryPreference = findNextPreference(voteMap, vote.vote)
             if (secondaryPreference) {
               // Add the weighted vote to the secondary candidate.
-              voteMap.get(secondaryPreference)!.push(vote)
+              voteMap.get(secondaryPreference)?.push(vote)
             }
           })
         }
@@ -171,9 +178,13 @@ export const calculateSTVResult = (
     } else {
       // No candidate reached the quota in this round; eliminate the candidate with the fewest votes.
       // Get the votes for the candidate to be dropped.
-      const votesOfDroppedCandidate = voteMap.get(candidateToBeDropped![0])!
+      const [droppedCandidateId] = assertDefined(candidateToBeDropped, 'No candidate to eliminate')
+      const votesOfDroppedCandidate = assertDefined(
+        voteMap.get(droppedCandidateId),
+        `Eliminated candidate ${droppedCandidateId} has no votes list`
+      )
       // Remove this candidate from the voteMap.
-      voteMap.delete(candidateToBeDropped![0])
+      voteMap.delete(droppedCandidateId)
 
       // Redistribute votes from the eliminated candidate.
       votesOfDroppedCandidate.forEach((vote) => {
@@ -181,19 +192,22 @@ export const calculateSTVResult = (
         const secondaryPreference = findNextPreference(voteMap, vote.vote)
         if (secondaryPreference) {
           // Add the vote to the secondary candidate.
-          voteMap.get(secondaryPreference)!.push(vote)
+          voteMap.get(secondaryPreference)?.push(vote)
         }
       })
     }
 
     // Prepare a combined list of candidate vote counts
     // and include winners (with a full quota) and losers (with zero votes)
-    const candidateResults: CandidateResult[] = voteCounts
+    const candidateResults: Array<CandidateResult> = voteCounts
       .concat(Array.from(winnerSet).map((c) => [c, quota]))
       .concat(Array.from(loserSet).map((c) => [c, 0]))
       .map(([c, v]) => ({
         id: c, // Candidate identifier.
-        name: election.candidates.find((c2) => c2.candidateId === c)!.name, // Retrieve candidate name from the election data.
+        name: assertDefined(
+          election.candidates.find((c2) => c2.candidateId === c),
+          `Unknown candidate ${c}`
+        ).name, // Retrieve candidate name from the election data.
         voteCount: v, // Total votes (might be surplus, quota, or zero).
         isSelected: winnerSet.has(c) || electedCandidates.has(c), // Mark candidate as selected if they are in the winners set or elected this round.
         isSelectedThisRound: electedCandidates.has(c), // Specifically indicate if the candidate was elected in this round.
@@ -236,7 +250,10 @@ export const calculateSTVResult = (
   const winners = Array.from(winnerSet)
     .map((c) => ({
       id: c,
-      name: election.candidates.find((c2) => c2.candidateId === c)!.name
+      name: assertDefined(
+        election.candidates.find((c2) => c2.candidateId === c),
+        `Unknown candidate ${c}`
+      ).name
     }))
     // Sort the winners alphabetically by name.
     .toSorted((a, b) => a.name.localeCompare(b.name))
