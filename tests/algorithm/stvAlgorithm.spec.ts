@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { shuffleWithSeed } from '~/algorithm/shuffleWithSeed'
 import { calculateSTVResult } from '~/algorithm/stvAlgorithm'
 import type { Ballot, Election } from '~/algorithm/types'
 
@@ -51,6 +52,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: false
         }
@@ -97,6 +99,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: false
         }
@@ -152,6 +155,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: false
         }
@@ -211,6 +215,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: false
         }
@@ -286,6 +291,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: false
         }
@@ -370,6 +376,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: false
         }
@@ -390,7 +397,11 @@ test.describe('STV Algorithm', () => {
   })
 
   test('should select correct candidate with multiple candidates and voting rounds', () => {
-    const election = createElection(['Alice', 'Bob', 'Charlie'], 2)
+    const election = {
+      ...createElection(['Alice', 'Bob', 'Charlie'], 2),
+      // An ID whose round 1 tie-break drops Charlie from the three-way tie
+      electionId: 'tie-break-election'
+    }
     const ballots = [
       createBallot(['1', '0', '2']),
       createBallot(['0', '1', '2']),
@@ -533,6 +544,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: true
         },
@@ -567,6 +579,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 2,
           tieBreaker: false
         }
@@ -832,6 +845,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 1,
           tieBreaker: false
         },
@@ -866,6 +880,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 2,
           tieBreaker: false
         },
@@ -900,6 +915,7 @@ test.describe('STV Algorithm', () => {
             }
           ],
           emptyVotes: 0,
+          exhaustedVotes: 0,
           round: 3,
           tieBreaker: false
         }
@@ -1177,6 +1193,7 @@ test.describe('STV Algorithm', () => {
           }
         ],
         emptyVotes: 0,
+        exhaustedVotes: 0,
         round: 1,
         tieBreaker: false
       },
@@ -1238,6 +1255,7 @@ test.describe('STV Algorithm', () => {
           }
         ],
         emptyVotes: -4.263256414560601e-14,
+        exhaustedVotes: 0,
         round: 2,
         tieBreaker: false
       },
@@ -1299,6 +1317,7 @@ test.describe('STV Algorithm', () => {
           }
         ],
         emptyVotes: 0.9999999999999574,
+        exhaustedVotes: 1,
         round: 3,
         tieBreaker: false
       },
@@ -1360,9 +1379,112 @@ test.describe('STV Algorithm', () => {
           }
         ],
         emptyVotes: 1.9999999999999574,
+        exhaustedVotes: 2,
         round: 4,
         tieBreaker: false
       }
     ])
+  })
+
+  test('should not pass a surplus to a candidate elected in the same round', () => {
+    const election = createElection(['Alice', 'Bob', 'Carol', 'Dave'], 3)
+    const ballots = [
+      ...Array.from({ length: 5 }, () => createBallot(['0', '1', '2'])),
+      ...Array.from({ length: 4 }, () => createBallot(['1', '3'])),
+      createBallot(['2']),
+      createBallot(['3'])
+    ]
+    const result = calculateSTVResult(election, ballots, 11)
+    if (!result.validResult) {
+      throw new Error('Expected a valid STV result')
+    }
+    expect(result.quota).toBe(3)
+
+    // Alice (5) and Bob (4) both reach the quota in round 1. Alice's surplus of 2 must skip
+    // Bob and go to Carol; Bob's own surplus of 1 goes to Dave.
+    const [round1, round2] = result.roundResults
+    expect(round1.candidateResults.filter((c) => c.isSelectedThisRound).map((c) => c.name)).toEqual(
+      ['Alice', 'Bob']
+    )
+    const voteCountOf = (name: string) =>
+      round2.candidateResults.find((c) => c.name === name)?.voteCount
+    expect(voteCountOf('Carol')).toBeCloseTo(3)
+    expect(voteCountOf('Dave')).toBeCloseTo(2)
+    expect(result.winners.map((w) => w.name)).toEqual(['Alice', 'Bob', 'Carol'])
+  })
+
+  test('should seed every tie-break with the round number', () => {
+    const election = {
+      ...createElection(['Alice', 'Bob', 'Charlie', 'Dave'], 1),
+      // An ID for which the round seeds pick differently than the plain election ID
+      electionId: 'tie-break-election'
+    }
+    const ballots = [
+      ...Array.from({ length: 4 }, () => createBallot(['0'])),
+      ...Array.from({ length: 2 }, () => createBallot(['1'])),
+      ...Array.from({ length: 2 }, () => createBallot(['2'])),
+      ...Array.from({ length: 2 }, () => createBallot(['3']))
+    ]
+    const result = calculateSTVResult(election, ballots, 10)
+    if (!result.validResult) {
+      throw new Error('Expected a valid STV result')
+    }
+
+    const tiedInRound1 = ['Bob', 'Charlie', 'Dave']
+    const droppedInRound1 = shuffleWithSeed(tiedInRound1, `${election.electionId}-round-1`)[0]
+    const tiedInRound2 = tiedInRound1.filter((name) => name !== droppedInRound1)
+    const droppedInRound2 = shuffleWithSeed(tiedInRound2, `${election.electionId}-round-2`)[0]
+    // The plain election ID must pick differently here, otherwise this test proves nothing
+    expect(shuffleWithSeed(tiedInRound1, election.electionId)[0]).not.toBe(droppedInRound1)
+    expect(shuffleWithSeed(tiedInRound2, election.electionId)[0]).not.toBe(droppedInRound2)
+
+    const droppedIn = (roundIndex: number) =>
+      result.roundResults[roundIndex].candidateResults
+        .filter((c) => c.isEliminatedThisRound)
+        .map((c) => c.name)
+    expect(result.roundResults[0].tieBreaker).toBe(true)
+    expect(droppedIn(0)).toEqual([droppedInRound1])
+    expect(result.roundResults[1].tieBreaker).toBe(true)
+    expect(droppedIn(1)).toEqual([droppedInRound2])
+    expect(result.winners.map((w) => w.name)).toEqual(['Alice'])
+  })
+
+  test('should count votes exhausted by eliminations', () => {
+    const election = createElection(['Alice', 'Bob', 'Charlie'], 1)
+    const ballots = [
+      createBallot(['0']),
+      createBallot(['0']),
+      createBallot(['1']),
+      createBallot(['1']),
+      createBallot(['2']),
+      createBallot([])
+    ]
+    const result = calculateSTVResult(election, ballots, 6)
+    if (!result.validResult) {
+      throw new Error('Expected a valid STV result')
+    }
+
+    // Round 1 drops Charlie (1 vote, no next preference); round 2 drops Alice or Bob (2 votes)
+    expect(result.roundResults.map((r) => r.exhaustedVotes)).toEqual([0, 1, 3])
+    // Empty votes are the one empty ballot plus the exhausted votes
+    expect(result.roundResults.map((r) => r.emptyVotes)).toEqual([1, 2, 4])
+  })
+
+  test('should count the exhausted part of a surplus', () => {
+    const election = createElection(['Alice', 'Bob', 'Charlie'], 2)
+    const ballots = [
+      ...Array.from({ length: 4 }, () => createBallot(['0'])),
+      createBallot(['1']),
+      createBallot(['2'])
+    ]
+    const result = calculateSTVResult(election, ballots, 6)
+    if (!result.validResult) {
+      throw new Error('Expected a valid STV result')
+    }
+
+    // Alice is elected with 4 votes against a quota of 3; her surplus of 1 has nowhere to go
+    expect(result.quota).toBe(3)
+    expect(result.roundResults[0].exhaustedVotes).toBe(0)
+    expect(result.roundResults[1].exhaustedVotes).toBeCloseTo(1)
   })
 })

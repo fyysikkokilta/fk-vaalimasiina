@@ -40,7 +40,10 @@ export interface CandidateResult {
 export interface VotingRoundResult {
   round: number
   candidateResults: Array<CandidateResult>
+  /** Votes not counted for any candidate: empty ballots plus exhausted votes. */
   emptyVotes: number
+  /** Votes whose remaining preferences were all elected or eliminated before this round. */
+  exhaustedVotes: number
   tieBreaker?: boolean
 }
 

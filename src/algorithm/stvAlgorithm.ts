@@ -11,7 +11,8 @@ import type {
   Election,
   VoteMap,
   VotingResult,
-  VotingRoundResult
+  VotingRoundResult,
+  WeightedVote
 } from './types'
 
 import { assertDefined } from '../utils/assertDefined'
@@ -102,8 +103,25 @@ export const calculateSTVResult = (
     }
   })
 
+  // Total weight of votes that could not be transferred because every remaining
+  // preference on the ballot was already elected or eliminated.
+  let exhaustedVotes = 0
+
+  // Moves a vote to its next preference that is still in the count, or counts it as exhausted.
+  const transferVote = (vote: WeightedVote) => {
+    const nextPreference = findNextPreference(voteMap, vote.vote)
+    if (nextPreference) {
+      voteMap.get(nextPreference)?.push(vote)
+    } else {
+      exhaustedVotes += vote.weight
+    }
+  }
+
   // Begin the iterative STV rounds.
   while (!votingIsFinished) {
+    // Round results show the state before this round's transfers, like the vote counts do.
+    const exhaustedVotesBeforeRound = exhaustedVotes
+
     // Safety check: if rounds exceed the number of candidates plus one, throw an error.
     if (round > election.candidates.length + 1) {
       throw new Error('Too many voting rounds!')
@@ -136,42 +154,38 @@ export const calculateSTVResult = (
      *
      * Since the election ID is pretty much random, this should is enough to
      * ensure that the result is random but always the same for the same election.
+     *
+     * The round number is mixed into the seed, so each tie-break is an
+     * independent draw.
      */
+    const tieBreakSeed = `${election.electionId}-round-${round}`
 
     // Randomly select one of the candidates to be dropped in case of a tie.
     const candidateToBeDropped =
-      electedCandidates.size === 0
-        ? shuffleWithSeed(candidatesWithMinVotes, election.electionId)[0]
-        : null
+      electedCandidates.size === 0 ? shuffleWithSeed(candidatesWithMinVotes, tieBreakSeed)[0] : null
 
     if (electedCandidates.size > 0) {
       // There are winners in this round.
-      // For each candidate that meets or exceeds the quota:
-      electedCandidates.forEach((candidate) => {
-        // Retrieve all votes allocated to this candidate.
-        const votesOfWinner = assertDefined(
-          voteMap.get(candidate),
-          `Elected candidate ${candidate} has no votes list`
-        )
+      // Retrieve all votes allocated to each candidate that meets or exceeds the quota.
+      const votesOfWinners = Array.from(electedCandidates, (candidate) =>
+        assertDefined(voteMap.get(candidate), `Elected candidate ${candidate} has no votes list`)
+      )
+      // Remove every newly elected candidate before any transfer, so that one winner's
+      // surplus cannot land on another candidate elected in the same round.
+      electedCandidates.forEach((candidate) => voteMap.delete(candidate))
+
+      votesOfWinners.forEach((votesOfWinner) => {
         // Compute the candidate's total votes.
         const candidateTotalVotes = votesOfWinner.reduce((sum, v) => sum + v.weight, 0)
         // Calculate the surplus votes (votes exceeding the quota).
         const surplus = candidateTotalVotes - quota
-
-        // Remove the candidate from the voteMap as they are now elected.
-        voteMap.delete(candidate)
 
         // If there is a surplus of votes, redistribute them proportionally.
         if (surplus > 0) {
           votesOfWinner.forEach((vote) => {
             // Adjust each vote's weight proportional to the surplus.
             vote.weight = (vote.weight / candidateTotalVotes) * surplus
-            // Find the next preferred candidate who is still active in voteMap.
-            const secondaryPreference = findNextPreference(voteMap, vote.vote)
-            if (secondaryPreference) {
-              // Add the weighted vote to the secondary candidate.
-              voteMap.get(secondaryPreference)?.push(vote)
-            }
+            transferVote(vote)
           })
         }
       })
@@ -187,14 +201,7 @@ export const calculateSTVResult = (
       voteMap.delete(droppedCandidateId)
 
       // Redistribute votes from the eliminated candidate.
-      votesOfDroppedCandidate.forEach((vote) => {
-        // Find the next preferred candidate still in the voteMap.
-        const secondaryPreference = findNextPreference(voteMap, vote.vote)
-        if (secondaryPreference) {
-          // Add the vote to the secondary candidate.
-          voteMap.get(secondaryPreference)?.push(vote)
-        }
-      })
+      votesOfDroppedCandidate.forEach(transferVote)
     }
 
     // Prepare a combined list of candidate vote counts
@@ -228,11 +235,13 @@ export const calculateSTVResult = (
     // - The round number.
     // - Candidate results for that round.
     // - The count of votes that remain unallocated (empty votes).
+    // - The part of those that was exhausted by transfers.
     // - Whether a tie-breaker (random elimination) occurred.
     roundResults.push({
       round,
       candidateResults,
       emptyVotes: totalVotes - candidateResults.reduce((sum, { voteCount }) => sum + voteCount, 0),
+      exhaustedVotes: exhaustedVotesBeforeRound,
       tieBreaker: candidatesWithMinVotes.length > 1 && electedCandidates.size === 0
     })
 
