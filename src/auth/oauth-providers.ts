@@ -104,8 +104,8 @@ async function fetchGithubPrimaryEmail(accessToken: string): Promise<string | un
   }
 
   const emails = githubEmailsSchema.parse(await emailsResponse.json())
-  const primaryEmail =
-    emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified) || emails[0]
+  // Only trust addresses GitHub has verified; anyone can add an unverified one
+  const primaryEmail = emails.find((e) => e.primary && e.verified) ?? emails.find((e) => e.verified)
   return primaryEmail?.email
 }
 
