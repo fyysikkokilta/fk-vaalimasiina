@@ -30,13 +30,13 @@
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
     "drizzle-orm": "1.0.0-rc.6",
-    "jose": "^6.2.18",
-    "lucide-react": "^1.82.0",
+    "jose": "^6.2.19",
+    "lucide-react": "^1.84.0",
     "next": "^16.4.6",
     "next-intl": "^4.16.2",
     "next-safe-action": "^8.7.4",
     "nextjs-toploader": "^3.9.17",
-    "nodemailer": "^10.6.1",
+    "nodemailer": "^10.6.2",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -57,18 +57,18 @@
     "@types/seedrandom": "^3.0.8",
     "babel-plugin-react-compiler": "^1.0.0",
     "drizzle-kit": "1.0.0-rc.6",
-    "lint-staged": "^17.6.2",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "lint-staged": "^17.6.3",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "postcss": "^8.5.34",
     "simple-git-hooks": "^2.14.0",
     "tailwindcss": "^4.3.5",
-    "tsrs": "7.1.0-beta.tsrs5",
+    "tsrs": "7.1.0-beta.tsrs6",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "simple-git-hooks": {
     "pre-commit": "NODE_OPTIONS='--experimental-strip-types' pnpm exec lint-staged"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.25.1"
 }
