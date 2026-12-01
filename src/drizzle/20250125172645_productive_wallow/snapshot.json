@@ -1,530 +1,166 @@
 {
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
   "id": "41bc512f-9e5e-4342-a5cf-abc9de0f5480",
   "prevIds": [
     "e7749d74-8a45-4df6-beb9-621ceb9194e2"
   ],
-  "version": "8",
-  "dialect": "postgres",
-  "ddl": [
+  "footprints": [
     {
-      "isRlsEnabled": false,
-      "name": "ballots",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": [
-        "ballot_id"
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "has_voted"
       ],
-      "nameExplicit": false,
-      "name": "ballots_pkey",
-      "schema": "public",
-      "table": "ballots",
-      "entityType": "pks"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "ballot_id",
-      "schema": "public",
-      "table": "ballots",
-      "entityType": "columns"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "election_id",
-      "schema": "public",
-      "table": "ballots",
-      "entityType": "columns"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "election_id"
+      "writes": [
+        "s|tbl|public.has_voted",
+        "n|tbl|public.has_voted",
+        "e|tbl|public.has_voted",
+        "n|rel|public.has_voted",
+        "n|type|public.has_voted",
+        "n|rel|public.has_voted_pkey",
+        "n|rel|public.unique_voters_voterId"
       ],
-      "schemaTo": "public",
-      "tableTo": "elections",
-      "columnsTo": [
-        "election_id"
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "voters",
+        "has_voted"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "ballots_election_id_elections_election_id_fk",
-      "schema": "public",
-      "table": "ballots",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "candidates",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": [
-        "candidate_id"
+      "writes": [
+        "s|col|public.voters.has_voted",
+        "n|col|public.voters.has_voted",
+        "e|col|public.voters.has_voted"
       ],
-      "nameExplicit": false,
-      "name": "candidates_pkey",
-      "schema": "public",
-      "table": "candidates",
-      "entityType": "pks"
+      "reads": [
+        "n|tbl|public.voters",
+        "n|sch|public"
+      ]
     },
     {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "candidate_id",
-      "schema": "public",
-      "table": "candidates",
-      "entityType": "columns"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "election_id",
-      "schema": "public",
-      "table": "candidates",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "candidates",
-      "entityType": "columns"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "election_id"
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "has_voted"
       ],
-      "schemaTo": "public",
-      "tableTo": "elections",
-      "columnsTo": [
-        "election_id"
+      "writes": [
+        "s|fk|public.has_voted.has_voted_voter_id_voters_voter_id_fk",
+        "n|fk|public.has_voted.has_voted_voter_id_voters_voter_id_fk",
+        "e|fk|public.has_voted.has_voted_voter_id_voters_voter_id_fk",
+        "n|con|public.has_voted.has_voted_voter_id_voters_voter_id_fk"
       ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "candidates_election_id_elections_election_id_fk",
-      "schema": "public",
-      "table": "candidates",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "elections",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": [
-        "election_id"
-      ],
-      "nameExplicit": false,
-      "name": "elections_pkey",
-      "schema": "public",
-      "table": "elections",
-      "entityType": "pks"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "election_id",
-      "schema": "public",
-      "table": "elections",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "title",
-      "schema": "public",
-      "table": "elections",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "schema": "public",
-      "table": "elections",
-      "entityType": "columns"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "seats",
-      "schema": "public",
-      "table": "elections",
-      "entityType": "columns"
-    },
-    {
-      "type": "election_status",
-      "typeSchema": "public",
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'CREATED'",
-      "generated": null,
-      "identity": null,
-      "name": "status",
-      "schema": "public",
-      "table": "elections",
-      "entityType": "columns"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "has_voted",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": [
-        "has_voted_id"
-      ],
-      "nameExplicit": false,
-      "name": "has_voted_pkey",
-      "schema": "public",
-      "table": "has_voted",
-      "entityType": "pks"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "has_voted_id",
-      "schema": "public",
-      "table": "has_voted",
-      "entityType": "columns"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "voter_id",
-      "schema": "public",
-      "table": "has_voted",
-      "entityType": "columns"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "voter_id"
-      ],
-      "nullsNotDistinct": false,
-      "name": "unique_voters_voterId",
-      "schema": "public",
-      "table": "has_voted",
-      "entityType": "uniques"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "voter_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "voters",
-      "columnsTo": [
-        "voter_id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "has_voted_voter_id_voters_voter_id_fk",
-      "schema": "public",
-      "table": "has_voted",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "voters",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": [
-        "voter_id"
-      ],
-      "nameExplicit": false,
-      "name": "voters_pkey",
-      "schema": "public",
-      "table": "voters",
-      "entityType": "pks"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "voter_id",
-      "schema": "public",
-      "table": "voters",
-      "entityType": "columns"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "election_id",
-      "schema": "public",
-      "table": "voters",
-      "entityType": "columns"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "email",
-      "schema": "public",
-      "table": "voters",
-      "entityType": "columns"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "election_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        },
-        {
-          "value": "lower(\"email\")",
-          "isExpression": true,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "unique_voters_electionId_email",
-      "schema": "public",
-      "table": "voters",
-      "entityType": "indexes"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "election_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "elections",
-      "columnsTo": [
-        "election_id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "voters_election_id_elections_election_id_fk",
-      "schema": "public",
-      "table": "voters",
-      "entityType": "fks"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "votes",
-      "schema": "public",
-      "entityType": "tables"
-    },
-    {
-      "columns": [
-        "vote_id"
-      ],
-      "nameExplicit": false,
-      "name": "votes_pkey",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "pks"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "gen_random_uuid()",
-      "generated": null,
-      "identity": null,
-      "name": "vote_id",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "columns"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "ballot_id",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "columns"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "candidate_id",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "columns"
-    },
-    {
-      "type": "integer",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "preference_number",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "columns"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "ballot_id",
-        "preference_number"
-      ],
-      "nullsNotDistinct": false,
-      "name": "unique_votes_ballotId_preferenceNumber",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "uniques"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        "ballot_id",
-        "candidate_id"
-      ],
-      "nullsNotDistinct": false,
-      "name": "unique_votes_ballotId_candidateId",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "uniques"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "ballot_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "ballots",
-      "columnsTo": [
-        "ballot_id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "votes_ballot_id_ballots_ballot_id_fk",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "fks"
-    },
-    {
-      "nameExplicit": false,
-      "columns": [
-        "candidate_id"
-      ],
-      "schemaTo": "public",
-      "tableTo": "candidates",
-      "columnsTo": [
-        "candidate_id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "name": "votes_candidate_id_candidates_candidate_id_fk",
-      "schema": "public",
-      "table": "votes",
-      "entityType": "fks"
-    },
-    {
-      "values": [
-        "CREATED",
-        "ONGOING",
-        "FINISHED",
-        "CLOSED"
-      ],
-      "name": "election_status",
-      "schema": "public",
-      "entityType": "enums"
+      "reads": [
+        "n|tbl|public.has_voted",
+        "n|sch|public",
+        "n|tbl|public.voters",
+        "n|sch|public",
+        "n|col|public.has_voted.voter_id",
+        "n|col|public.voters.voter_id",
+        "e|uniqueness|public.voters.voter_id"
+      ]
     }
   ],
-  "renames": []
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "has_voted",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "has_voted",
+        "name": "has_voted_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "has_voted",
+        "name": "voter_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "has_voted",
+        "name": "has_voted_voter_id_voters_voter_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "voter_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "voters",
+        "columnsTo": [
+          "voter_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "has_voted",
+        "name": "has_voted_pkey",
+        "columns": [
+          "has_voted_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "has_voted",
+        "name": "unique_voters_voterId",
+        "nameExplicit": true,
+        "columns": [
+          "voter_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"voters\",\"has_voted\"]"
+    }
+  ]
 }
